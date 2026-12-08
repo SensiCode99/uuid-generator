@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID Generator — SensiCode99 Tools</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121828;--panel2:#0f1422;--border:#232b42;--text:#e7eaf3;--muted:#8b93a7;--accent:#7c5cff;--accent2:#9d86ff;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+a.back{color:var(--muted);text-decoration:none;font-size:14px}
+a.back:hover{color:var(--accent2)}
+h1{font-size:28px;margin:10px 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}
+label{font-size:14px}
+input[type=number]{width:90px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-family:var(--mono);font-size:14px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:-3px}
+textarea{width:100%;min-height:220px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:12px;font-family:var(--mono);font-size:13.5px;resize:vertical;margin-top:14px}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← All tools</a>
+  <h1>🆔 UUID Generator</h1>
+  <p class="sub">Random version 4 UUIDs, generated locally with cryptographic randomness.</p>
+
+  <div class="panel">
+    <div class="row">
+      <label for="count">Count (1–20)</label>
+      <input type="number" id="count" min="1" max="20" value="5">
+      <label><input type="checkbox" id="upper"> UPPERCASE</label>
+      <button id="btnGen">Generate</button>
+      <button id="btnCopy" class="ghost">Copy all</button>
+    </div>
+    <textarea id="output" readonly spellcheck="false"></textarea>
+  </div>
+</div>
+
+<script>
+function genUUID() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; // version 4
+  b[8] = (b[8] & 0x3f) | 0x80; // variant 10xx
+  var h = '';
+  for (var i = 0; i < 16; i++) h += ('0' + b[i].toString(16)).slice(-2);
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+function genUUIDs(count, upper) {
+  var out = [];
+  for (var i = 0; i < count; i++) {
+    var u = genUUID();
+    out.push(upper ? u.toUpperCase() : u);
+  }
+  return out;
+}
+
+if (typeof document !== 'undefined') {
+  var $ = function (id) { return document.getElementById(id); };
+  function generate() {
+    var n = parseInt($('count').value, 10);
+    if (isNaN(n)) n = 1;
+    n = Math.max(1, Math.min(20, n));
+    $('count').value = n;
+    $('output').value = genUUIDs(n, $('upper').checked).join('\n');
+  }
+  $('btnGen').addEventListener('click', generate);
+  $('upper').addEventListener('change', generate);
+  $('count').addEventListener('change', generate);
+  $('btnCopy').addEventListener('click', function () {
+    var out = $('output').value;
+    if (!out) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out);
+    else { $('output').select(); document.execCommand('copy'); }
+  });
+  generate();
+}
+</script>
+</body>
+</html>
